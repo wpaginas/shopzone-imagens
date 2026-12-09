@@ -1,0 +1,16 @@
+window.W=ms=>new Promise(r=>setTimeout(r,ms));
+window.clickT=(t,root=document)=>{const b=[...root.querySelectorAll('button,a,[role=button]')].filter(b=>b.innerText.trim()===t&&b.offsetParent);const x=b[b.length-1];if(x){x.click();return true}return false};
+window.SV=(el,v)=>{const p=el.tagName=='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(p,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.dispatchEvent(new Event('blur',{bubbles:true}));};
+window.lab=i=>(i.labels?.[0]?.innerText||i.getAttribute('aria-label')||i.placeholder||'').trim();
+window.vis=()=>[...document.querySelectorAll('input,textarea')].filter(i=>i.offsetParent&&i.type!='file').map(i=>lab(i).slice(0,40)+'='+i.value+(i.type=='radio'||i.type=='checkbox'?(i.checked?'[x]':'[ ]'):''));
+window.byLabel=t=>[...document.querySelectorAll('input,textarea')].filter(i=>lab(i).startsWith(t)).pop();
+window.RAW='https://raw.githubusercontent.com/wpaginas/shopzone-imagens/9683add9e9a65cd0c7a55a0d4310aa47ca01723e/anonovo/';
+window.getF=async(sku,f)=>new File([await fetch(RAW+sku+'/'+f).then(r=>{if(!r.ok)throw f;return r.blob()})],sku.toLowerCase()+'-'+f,{type:'image/jpeg'});
+window.photosIn=box=>box.querySelectorAll('button[aria-label^="Excluir foto"]').length;
+window.upBox=async(box,sku,files)=>{for(const f of files){const n=photosIn(box);const inp=[...box.querySelectorAll('input[type=file]')].pop();const dt=new DataTransfer();dt.items.add(await getF(sku,f));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));const t=Date.now();while(Date.now()-t<25000&&photosIn(box)<=n)await W(300);await W(500);}return photosIn(box)};
+window.varBox=()=>{const c=byLabel('Cor (obrigatório)')||byLabel('Cor');let b=c;while(b&&!b.querySelector('input[type=file]'))b=b.parentElement;return b};
+window.fillVar=async(cor,skuV,sku,files)=>{const c=[...document.querySelectorAll('input')].filter(i=>lab(i).startsWith('Cor')&&i.offsetParent).pop();SV(c,cor);await W(500);let b=c;while(b&&!b.querySelector('input[type=file]'))b=b.parentElement;const n=await upBox(b,sku,files);SV([...b.querySelectorAll('input')].find(i=>lab(i).startsWith('Estoque')),'10');SV([...b.querySelectorAll('input')].find(i=>lab(i).startsWith('Código de identificação')),skuV);return cor+':'+n};
+window.addVar=async(cor,skuV,sku,files)=>{clickT('Adicionar variações');await W(2500);return fillVar(cor,skuV,sku,files)};
+window.secText=s=>document.querySelector('main').innerText.split(s).slice(-1)[0].slice(0,1500);
+window.titleIn=()=>[...document.querySelectorAll('input,textarea')].find(i=>i.offsetParent&&(i.placeholder||'').startsWith('Ex.: Samsung'));
+'szml ok';
